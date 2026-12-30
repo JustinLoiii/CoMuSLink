@@ -1,5 +1,6 @@
-# Local desktop distribution. Review vendor redistribution terms before publishing.
-/LinkGIS/
+# Only the desktop installer belongs in the public LinkGIS directory.
+/LinkGIS/*
+!/LinkGIS/LinkGIS-Setup.exe
 # Private configuration, model projects and run products
 [Kk]ey.json
 .env

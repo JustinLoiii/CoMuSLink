@@ -19,7 +19,12 @@ The web client uses React, assistant-ui, remark-gfm, TypeScript and Vite. The [n
 
 ## LinkGIS desktop environment
 
-ArcGIS Desktop and ArcObjects require a separate Esri licence. The Windows desktop build uses the Qt Installer Framework, the Microsoft Visual C++ 2015 runtime, FlexCell Grid Control 4.4.4 and the packages below. The Xceed Extended WPF Toolkit 4.5.0 community licence limits distribution to fewer than ten users and requires visible attribution. Wider deployment requires appropriate vendor permission.
+ArcGIS Desktop and ArcObjects require a separate Esri licence. The Windows installer uses the Qt Installer Framework and includes the Microsoft Visual C++ 2015 x86 runtime, the controls below and the libraries listed in the table.
+
+- **Xceed Extended WPF Toolkit 4.5.0** © Xceed Software, Inc. The [community licence](https://www.nuget.org/packages/Extended.Wpf.Toolkit/4.5.0/License) permits non-commercial deployment and distribution to fewer than ten users and requires visible attribution. Wider distribution requires a separate licence from Xceed.
+- **FlexCell Grid Control 4.4.4** is proprietary. See the [vendor's licensing terms](https://www.grid2000.com/buynow.html) for development and redistribution rights.
+
+The CoMuSLink licence grants no additional rights to third-party software. The Start menu entry **LinkGIS Software Licences** opens the local notices.
 
 | NuGet package | Version | Licence or vendor reference |
 | --- | --- | --- |

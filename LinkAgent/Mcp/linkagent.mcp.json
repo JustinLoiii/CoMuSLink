@@ -1,0 +1,1253 @@
+{
+  "name": "linkagent",
+  "version": "1.0.0",
+  "transport": "http-loopback",
+  "base_url": "http://127.0.0.1:{port}/",
+  "protocol": {
+    "session": "GET /api/agent/session",
+    "tools": "GET /api/agent/tools",
+    "create_thread": "POST /api/agent/threads",
+    "message": "POST /api/agent/threads/{threadId}/messages",
+    "events": "GET /api/agent/threads/{threadId}/events?cursor={n}",
+    "approve": "POST /api/agent/plans/{planId}/approve",
+    "cancel": "POST /api/agent/runs/{planId}/cancel",
+    "artifacts": "GET /api/agent/artifacts/{artifactId}"
+  },
+  "security": {
+    "bind": "127.0.0.1",
+    "network_external_data_requires": "allow_network=true",
+    "model_generated_code_execution": false,
+    "secret_location": "%LOCALAPPDATA%/CoMuSLink/LinkAgent/Key.json"
+  },
+  "tools": [
+    {
+      "name": "READ_PROJECT_CONTEXT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "READ_MODEL_CONTEXT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "READ_PARAMETER_STATUS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "READ_MODEL_PARAMETER",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "LIST_INPUT_FILES",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "LIST_OUTPUT_FILES",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "LIST_MAP_LAYERS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "DESCRIBE_LAYER",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "ADD_RESULT_LAYER",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_CONTROL_PARAMETERS",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "CREATE_GRID",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "rows,cols,layers,total_length,total_width,origin_x,origin_y,prj_path|wkid",
+      "existing_grid_policy": "refuse_replace"
+    },
+    {
+      "name": "SET_GRID_PROPERTY_CELL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "field,layer,row,col,value"
+    },
+    {
+      "name": "READ_GRID_PROPERTY_CELL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "field,layer,row,col"
+    },
+    {
+      "name": "READ_MODEL_CELL_SUMMARY",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "layer,row,col",
+      "output": "BCF_or_LPF_cell_fields",
+      "semantics": "Read the native point-selection cell property panel by 1-based model coordinates without a map click."
+    },
+    {
+      "name": "READ_MODEL_CELL_AT_COORDINATE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "layer,x,y,coordinate_system=model or matching wkid",
+      "output": "identified_layer_row_col_and_BCF_or_LPF_cell_fields",
+      "semantics": "Find exactly one FileGDB grid polygon at a map coordinate; reject missing CRS, outside points and shared cell edges."
+    },
+    {
+      "name": "SET_GRID_PROPERTY_REGION",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "field,scope,layer|row|col,value"
+    },
+    {
+      "name": "COPY_GRID_PROPERTY_LAYER",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "field,source_layer,target_layer"
+    },
+    {
+      "name": "COPY_GRID_PROPERTY_SLICE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "field,scope=row|col,source_index,target_index",
+      "output": "copied_cells,committed_grid_values"
+    },
+    {
+      "name": "COPY_MODEL_MATRIX_VIEW",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "family,field,axis=layer|row|column|system,source_index,target_index; period for seven period boundaries/HFB; entity_id for LAK/RES/STR",
+      "output": "copied_cells,committed_model_values"
+    },
+    {
+      "name": "SET_MODEL_MATRIX_VIEW_UNIFORM",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "family,field,axis=layer|row|column|system,index,value; period for seven period boundaries/HFB; entity_id for LAK/RES/STR",
+      "output": "updated_cells,committed_model_values"
+    },
+    {
+      "name": "READ_GRID_PROPERTY_REGION",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "field,scope,layer|row|col",
+      "output": "count,min,max,mean,per_cell_csv"
+    },
+    {
+      "name": "IMPORT_BOUNDARY_STRESS_PERIODS",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary,source_path,sheet_name(optional),periods(optional) or all_periods=true for every configured stress period"
+    },
+    {
+      "name": "SET_BOUNDARY_GRID_REGION",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary,period,scope,layer|row|col,values"
+    },
+    {
+      "name": "READ_BOUNDARY_GRID_REGION",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "boundary,period,scope,layer|row|col",
+      "output": "record_count,missing_cells,field_statistics,per_cell_csv"
+    },
+    {
+      "name": "SET_BOUNDARY_RENDER_STYLE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary,enabled|r,g,b"
+    },
+    {
+      "name": "READ_BOUNDARY_RENDER_STYLE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "boundary(optional)"
+    },
+    {
+      "name": "COPY_BOUNDARY_STRESS_PERIOD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary,source_period,target_period"
+    },
+    {
+      "name": "SET_STRESS_PERIOD_RECORD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "period,at_least_one_of_perlen|nstep|multr"
+    },
+    {
+      "name": "READ_STRESS_PERIOD_RECORD",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "period"
+    },
+    {
+      "name": "PREVIEW_STRESS_PERIOD_DELETE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "output": "last_period,dependent_rows_by_table"
+    },
+    {
+      "name": "MANAGE_STRESS_PERIOD_PAGE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "action=delete_last,period,confirm_delete=true,expected_period,expected_dependent_rows,preview_token from a prior PREVIEW_STRESS_PERIOD_DELETE in the same thread; delete_boundary_data=true when dependent rows exist"
+    },
+    {
+      "name": "IMPORT_STRESS_PERIOD_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "source_path; optional sheet_name,delete_boundary_data"
+    },
+    {
+      "name": "EXPORT_STRESS_PERIOD_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "output": "STRESS_PERIOD_CSV"
+    },
+    {
+      "name": "INTERPOLATE_GRID_IDW",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "field=TOP|BOTTOM|SHEAD,layer,source_path; optional sheet_name",
+      "output": "updated_cells,committed_grid_values,source_sha256"
+    },
+    {
+      "name": "IMPORT_GRID_MATRIX_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "field,view=layer|row|col,index,source_path; optional sheet_name",
+      "output": "updated_cells,committed_grid_values,source_sha256"
+    },
+    {
+      "name": "IMPORT_BOUNDARY_MATRIX_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary=RCH|WEL|DRN|RIV|GHB|SHB|EVT,period,field,view=layer|row|col,index,source_path; optional sheet_name",
+      "output": "updated_cells,committed_boundary_values"
+    },
+    {
+      "name": "IMPORT_NATIVE_LPF_STAGE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "source_path (one native .in file), section=control|top|bottom|ibound|layers|kx|ky|kz|storage|yield|initial_head|confining_bed|wetting|periods|rch|ghb|stream_control|stream_grid|stream_periods|stream_water_use|stream_drainage|lake_control|lake_grid|lake_periods|outputs",
+      "output": "section,cell_count or imported_rows,readback_verified"
+    },
+    {
+      "name": "IMPORT_COMPLEX_PACKAGE_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "family=LAK|RES|STR,section=control|period,source_path; entity_id for period; optional sheet_name",
+      "output": "imported_rows,source_sha256,committed_package_values"
+    },
+    {
+      "name": "IMPORT_BOUNDARY_SHAPEFILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary=SHB|GHB|RCH|WEL|DRN|EVT|RIV,period,layer,path (.shp with native ID and package fields)",
+      "output": "mapped_cells,source_sha256,committed_boundary_values"
+    },
+    {
+      "name": "IMPORT_STORAGE_SHAPEFILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "package=IBS|SUB_NO_DELAY|SUB_DELAY,path (.shp with native package fields); layer for IBS, system_id for SUB",
+      "output": "mapped_cells,source_sha256,committed_storage_values"
+    },
+    {
+      "name": "IMPORT_STREAM_SHAPEFILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "path (.shp with native STR line attributes); replace_existing=true to replace an existing stream network",
+      "output": "segment_count,cell_count,period_count,source_sha256,replaced_existing"
+    },
+    {
+      "name": "IMPORT_COMPLEX_MATRIX_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "family=HFB|IBS|LAK|RES|STR|STR_DRAINAGE|STR_WATER_USE|SUB_NO_DELAY|SUB_DELAY,field,view=layer|row|col|system,index,source_path; HFB period; LAK/RES/STR entity_id; optional sheet_name",
+      "output": "updated_cells,source_sha256,committed_package_matrix_values"
+    },
+    {
+      "name": "EXPORT_MODEL_MATRIX_TXT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "family=RCH|WEL|DRN|RIV|GHB|SHB|EVT|HFB|IBS|LAK|RES|STR|STR_DRAINAGE|STR_WATER_USE|SUB_NO_DELAY|SUB_DELAY,field,view=layer|row|col|system,index; period for period boundaries; entity_id for LAK/RES/STR",
+      "artifact": "MODEL_MATRIX_TXT"
+    },
+    {
+      "name": "EXPORT_GRID_MATRIX_FILE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "field,view=layer|row|col,index",
+      "artifact": "GRID_MATRIX_TXT"
+    },
+    {
+      "name": "SET_LAYER_PROPERTY_RECORD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "layer,updates"
+    },
+    {
+      "name": "READ_LAYER_PROPERTY_RECORD",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "layer"
+    },
+    {
+      "name": "READ_GRID_SPACING",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "axis,index"
+    },
+    {
+      "name": "SET_TOP_BOTTOM",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_AQUIFER_PROPERTIES",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_IBOUND",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_STRESS_PERIOD",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_INITIAL_HEAD",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_KX_KY_KZ",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_STORAGE_PARAMETERS",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_RECHARGE",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_WELLS",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_DRAIN",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_RIVER",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_SEASONAL_RIVER",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_GENERAL_HEAD",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_SPECIFIED_HEAD",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_EVAPOTRANSPIRATION",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_RESERVOIR",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_LAKE",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_INTERBED_STORAGE",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_HORIZONTAL_BARRIER",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_SUBSIDENCE",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "EXTRACT_GRID_RESULT",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "EXTRACT_WATER_BALANCE",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "BUILD_CONTOUR",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "output": "HEAD_CONTOUR_PNG",
+      "selectors": "directory,period,step,view,index,method,contour_count,line_width,start_color,end_color,decimal_places,scientific,width,height,output_path,require_current"
+    },
+    {
+      "name": "BUILD_WATER_LEVEL_CHART",
+      "permission": "WRITE",
+      "arcmap_thread": false
+    },
+    {
+      "name": "BUILD_HEAD_TIME_SERIES_CHART",
+      "permission": "WRITE",
+      "arcmap_thread": false
+    },
+    {
+      "name": "EXPORT_HEAD_TIME_SERIES_TXT",
+      "permission": "WRITE",
+      "arcmap_thread": false,
+      "requires": "layer,row,column; mode=auto|period|step; optional directory and require_current",
+      "artifact": "HEAD_TIME_SERIES_NATIVE_TXT"
+    },
+    {
+      "name": "LIST_OTHER_MODEL_OUTPUTS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "output": "15 output classes, availability, source-defined columns"
+    },
+    {
+      "name": "QUERY_OTHER_MODEL_OUTPUT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "requires": "file",
+      "output": "validated header, filtered rows, optional field statistics, provenance"
+    },
+    {
+      "name": "READ_OTHER_MODEL_OUTPUT_RAW",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "requires": "file; optional max_chars=1..65536,require_current",
+      "output": "source text preview, truncation flag, physical path, SHA-256, original-file artifact and provenance",
+      "semantics": "Reproduces Other Data Extract's open-original-text action without launching Notepad; requires native model-run status."
+    },
+    {
+      "name": "EXPORT_OTHER_MODEL_OUTPUT_CSV",
+      "permission": "WRITE",
+      "arcmap_thread": false,
+      "requires": "file",
+      "output": "filtered CSV artifact inside active model AgentData/analysis"
+    },
+    {
+      "name": "OPERATE_LAKE_MODEL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "operation,lake_id",
+      "output": "persisted LAK control, period or cell data and refreshed cache"
+    },
+    {
+      "name": "READ_LAKE_MODEL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "lake_id",
+      "output": "persisted LAK control, period and cell rows"
+    },
+    {
+      "name": "OPERATE_RESERVOIR_MODEL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "operation,reservoir_id",
+      "output": "persisted RES control, period or cell data and refreshed cache"
+    },
+    {
+      "name": "READ_RESERVOIR_MODEL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "reservoir_id or include_reservoirs=true",
+      "output": "persisted RES control, period and cell rows"
+    },
+    {
+      "name": "OPERATE_STREAM_MODEL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "operation,segment_id",
+      "output": "persisted STR control, period, river cell, water-use area or drainage area data and refreshed cache"
+    },
+    {
+      "name": "READ_STREAM_MODEL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "segment_id or include_segments=true",
+      "output": "persisted STR control, period, river cell, water-use and drainage rows"
+    },
+    {
+      "name": "OPERATE_IBS_MODEL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "operation=cell|remove_cell,layer,row,col",
+      "output": "persisted IBS cell values with BoundaryRender cache and readback"
+    },
+    {
+      "name": "READ_IBS_MODEL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "layer,row,col or include_rows=true",
+      "output": "persisted IBS cell or bounded grid-cell list"
+    },
+    {
+      "name": "OPERATE_SUB_MODEL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "model planning supports operation=control|media|no_delay_layer|delay_layer|no_delay_cell|delay_cell|remove_no_delay_cell|remove_delay_cell with operation-specific id, coordinates and values; system or media-zone deletion requires a separate host preview and explicit confirmation",
+      "output": "native SUB control, media, interbed layer/cell tables with P1/P2 cache and readback; explicit deletion updates count"
+    },
+    {
+      "name": "READ_SUB_MODEL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "optional table=one of six native SUB tables, limit=1..100, offset>=0; preview_delete=no_delay_system|delay_system|media_zone with id",
+      "output": "persisted SUB control/counts, bounded table page, or exact deletion preview with row counts"
+    },
+    {
+      "name": "VALIDATE_MODEL_PROJECT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_MODEL_PARAMETERS",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "updates object; on an existing grid INTBLKM changes require PREVIEW_MODEL_FORMULATION_SWITCH then separate explicit confirmation"
+    },
+    {
+      "name": "PREVIEW_MODEL_FORMULATION_SWITCH",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "mode=BCF|LPF",
+      "output": "existing/target formulation, exact SQLite row counts, FileGDB/cache file counts, retained boundary/output selections and single-use preview_token"
+    },
+    {
+      "name": "SWITCH_MODEL_FORMULATION",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "mode=BCF|LPF, confirm=true, preview_token from same thread/project; only the host may construct this operation after a separate explicit user confirmation",
+      "output": "formulation switch with dependent grid, boundary, FileGDB, cache and MXD reset; returns recovery snapshot path if cleanup fails"
+    },
+    {
+      "name": "COMPILE_MODEL_INPUT",
+      "permission": "RUN",
+      "arcmap_thread": true
+    },
+    {
+      "name": "RUN_SKYCOMUS",
+      "permission": "RUN",
+      "arcmap_thread": false,
+      "cancellable": true
+    },
+    {
+      "name": "CANCEL_SKYCOMUS",
+      "permission": "RUN",
+      "arcmap_thread": false,
+      "requires": "run_id of a distinct active RUN_SKYCOMUS plan; chat resolves only the current thread's active model run",
+      "cancellable": true
+    },
+    {
+      "name": "VERIFY_MODEL_OUTPUT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "ANALYZE_MODEL_OUTPUT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "LIST_MODEL_GRID_RECORDS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "file_values": "CELLHH.out,CELLDD.out,CELLFL.out,CELLBD.out"
+    },
+    {
+      "name": "LIST_GRID_EXTRACT_ITEMS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "sources": "CELLHH.out,CELLDD.out,CELLFL.out,CELLBD.out and Chinese physical aliases",
+      "returns": "Actual labels, period/step selectors, bilingual display names and provenance"
+    },
+    {
+      "name": "EXTRACT_MODEL_GRID",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "selectors": "period,step,layer,row,column,label,limit,no_flow_value",
+      "coordinate_base": 1
+    },
+    {
+      "name": "EXPORT_MODEL_GRID_CSV",
+      "permission": "WRITE",
+      "arcmap_thread": false,
+      "selectors": "period,step,layer,row,column,label,no_flow_value,output_path",
+      "coordinate_base": 1,
+      "artifact": "MODEL_GRID_CSV"
+    },
+    {
+      "name": "EXPORT_MODEL_GRID_TXT",
+      "permission": "WRITE",
+      "arcmap_thread": false,
+      "selectors": "directory,file,label,scope=save|save_all,period,step,view,index,record_mode,output_path",
+      "artifact": "MODEL_GRID_NATIVE_TXT"
+    },
+    {
+      "name": "READ_ZONE_BUDGET_CONFIG",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "selectors": "scheme_id,region_id,layer,row,column,limit,offset",
+      "returns": "Persisted RegStaTable schemes, regions, cells and IREGSTA gate"
+    },
+    {
+      "name": "SET_ZONE_BUDGET_CONFIG",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "actions": "assign,rename_scheme,rename_region,delete_scheme,delete_region,copy_layer",
+      "requires": "scheme_id; assign also needs scheme_name,region_id,region_name,scope and scope coordinates"
+    },
+    {
+      "name": "EXPORT_ZONE_BUDGET_CSV",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "scheme_id",
+      "artifact": "ZONE_BUDGET_CSV"
+    },
+    {
+      "name": "COPY_ZONE_BUDGET_VIEW",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "scheme_id,axis=layer|row|column,source_index,target_index",
+      "output": "copied_cells,readback_verified",
+      "semantics": "Copy the native matrix view including zero cells; preserve configured regions and invalidate compiled/run status"
+    },
+    {
+      "name": "EXPORT_ZONE_BUDGET_MATRIX_TXT",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "scheme_id,view=layer|row|col,index",
+      "artifact": "ZONE_BUDGET_MATRIX_TXT"
+    },
+    {
+      "name": "IMPORT_ZONE_BUDGET_FILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "scheme_id,source_path; native three-column matrices need scheme_name,view coordinate and region_names",
+      "formats": "CSV,tab or whitespace TXT,XLSX"
+    },
+    {
+      "name": "IMPORT_ZONE_BUDGET_SHAPEFILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "scheme_id,scheme_name,layer,source_path; optional source_field defaults to IREG and region_name_field defaults to REGNAM",
+      "semantics": "projected CRS polygon overlay; replaces the selected scheme and layer by maximum positive overlap"
+    },
+    {
+      "name": "SUMMARIZE_CELL_BUDGET",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false,
+      "requires": "label",
+      "selectors": "period,step,layer,row,column"
+    },
+    {
+      "name": "ANALYZE_EXTERNAL_DATA",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INSPECT_CSV",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INSPECT_EXCEL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INSPECT_SHP",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INSPECT_RASTER",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "PROFILE_EXTERNAL_TIME_SERIES",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INSPECT_FILE_GDB",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "VALIDATE_GEOMETRY",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "CHECK_SPATIAL_REFERENCE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "PROJECT_EXTERNAL_DATA",
+      "permission": "WRITE",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INTERSECT_WITH_MODEL_GRID",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SAMPLE_RASTER_TO_GRID",
+      "permission": "WRITE",
+      "arcmap_thread": true
+    },
+    {
+      "name": "IMPORT_SPATIAL_GRID_VALUES",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "path,field,layer; shp also requires source_field; optional aggregation,allow_partial,band",
+      "source_geometry": "point|polygon|polyline|raster",
+      "overlay_rule": "polygon/polyline choose the source value with largest intersected area/length per grid cell; preserve uncovered cells",
+      "crs": "source and target must match",
+      "provenance": "source_sha256; shp hashes shp+shx+dbf+prj and returns source_hash_kind"
+    },
+    {
+      "name": "IMPORT_PSEUDOTHREEDIM_SHAPEFILE",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "path,layer; optional vkcb_source_field,tkcb_source_field,allow_partial",
+      "semantics": "Atomically import VKCB and TKCB from the same polygon Shapefile with largest-overlap mapping, readback and cross-store compensation.",
+      "provenance": "source_sha256 hashes shp+shx+dbf+prj"
+    },
+    {
+      "name": "MAP_LAYER_SUMMARY",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "PROFILE_EXTERNAL_TABLE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "CALCULATE_BASIC_STATISTICS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "CALCULATE_WATER_BALANCE_SUMMARY",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "COMPARE_OBSERVED_SIMULATED",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "CALCULATE_HEAD_CHANGE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "CALCULATE_SPATIAL_SUMMARY",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "EXPORT_ANALYSIS_CSV",
+      "permission": "WRITE",
+      "arcmap_thread": false
+    },
+    {
+      "name": "EXPORT_ANALYSIS_JSON",
+      "permission": "WRITE",
+      "arcmap_thread": false
+    },
+    {
+      "name": "LIST_UI_COVERAGE",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "UI_COMMAND_BARRIERCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "BarrierCmd",
+      "guid": "18e4c399-6eea-40c7-96e5-461823936900"
+    },
+    {
+      "name": "UI_COMMAND_DRAINCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "DrainCmd",
+      "guid": "085f19b6-7720-4e3a-a615-7b5385da443b"
+    },
+    {
+      "name": "UI_COMMAND_EVAPORATIONCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "EvaporationCmd",
+      "guid": "a8ded5ac-ca24-4fa1-9cdf-2f0ff506b69a"
+    },
+    {
+      "name": "UI_COMMAND_GENERALHEADCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "GeneralHeadCmd",
+      "guid": "3e3d66e4-02f6-4ab5-a9bf-98e7aeb701a0"
+    },
+    {
+      "name": "UI_COMMAND_LAKECMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "LakeCmd",
+      "guid": "621ff502-6c57-4756-9e2d-9abccc077978"
+    },
+    {
+      "name": "UI_COMMAND_RECHARGECMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "RechargeCmd",
+      "guid": "962d6d5a-46b8-4904-8e17-81f2021d9d47"
+    },
+    {
+      "name": "UI_COMMAND_RESERVOIRCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "ReservoirCmd",
+      "guid": "bcdedd9c-f97d-45c8-9227-e63784b49d02"
+    },
+    {
+      "name": "UI_COMMAND_RIVERCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "RiverCmd",
+      "guid": "bcf0da7a-4423-44cc-900a-6cefaa2cda25"
+    },
+    {
+      "name": "UI_COMMAND_SANDWICHCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "SandwichCmd",
+      "guid": "36c49771-284b-4bc1-a473-58fc5f882a89"
+    },
+    {
+      "name": "UI_COMMAND_SEASONRIVERCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "SeasonRiverCmd",
+      "guid": "4eff9682-dfb2-4e7c-a2e6-f74af30b6abb"
+    },
+    {
+      "name": "UI_COMMAND_SUBSIDENCECMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "SubsidenceCmd",
+      "guid": "18440460-b8d1-49fb-8ded-04219a580f7e"
+    },
+    {
+      "name": "UI_COMMAND_TIMEHEADCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "TimeHeadCmd",
+      "guid": "aacc3221-9f6e-4525-a901-1d36a220ae77"
+    },
+    {
+      "name": "UI_COMMAND_WELLCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "WellCmd",
+      "guid": "7d49c44f-b130-4859-ac26-6b5d1998c807"
+    },
+    {
+      "name": "UI_COMMAND_DATAEXTRACTCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "DataExtractCmd",
+      "guid": "aff32dd9-039f-452e-b76e-3824a2bb81a7"
+    },
+    {
+      "name": "UI_COMMAND_OTHERDATAEXTRACTCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "OtherDataExtractCmd",
+      "guid": "e6819973-7424-44ce-a9da-83fa2618ad9d"
+    },
+    {
+      "name": "UI_COMMAND_WATERBALANCECMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "WaterBalanceCmd",
+      "guid": "32018894-0c55-431b-bab3-6714fb2ac65a"
+    },
+    {
+      "name": "UI_COMMAND_BOUNDARYRENDERCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "BoundaryRenderCmd",
+      "guid": "bf9f083d-5ee6-4dbb-b1d5-0b2ba3781b61"
+    },
+    {
+      "name": "UI_COMMAND_CONTROLPARAMCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "ControlParamCmd",
+      "guid": "d1b8289c-7981-4011-aaaf-22a67440ac1f"
+    },
+    {
+      "name": "UI_COMMAND_NEWPROJECTCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "NewProjectCmd",
+      "guid": "5af318e9-bb00-40e2-8c35-2a6a21e0b26b"
+    },
+    {
+      "name": "UI_COMMAND_OPENPROJECTCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "OpenProjectCmd",
+      "guid": "213f50f3-88f5-443e-81b2-00e725da9801"
+    },
+    {
+      "name": "UI_COMMAND_COEFFICIENTKXCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "CoefficientKxCmd",
+      "guid": "46ffcfbf-607a-4d67-bd73-db8bbcdb76ec"
+    },
+    {
+      "name": "UI_COMMAND_COEFFICIENTKYCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "CoefficientKyCmd",
+      "guid": "b7028df8-e83a-43f1-8a3a-c4b0742e8bc9"
+    },
+    {
+      "name": "UI_COMMAND_COEFFICIENTKZCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "CoefficientKzCmd",
+      "guid": "63ee09e4-c1ab-491c-a7f7-0d8693a77691"
+    },
+    {
+      "name": "UI_COMMAND_DRYWETCONVERTCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "DryWetConvertCmd",
+      "guid": "94e24d3b-9e3f-4061-a26d-aa214111fd52"
+    },
+    {
+      "name": "UI_COMMAND_HYDRCONDCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "HydrCondCmd",
+      "guid": "bff63f1c-8792-4958-b479-1edba51a3a97"
+    },
+    {
+      "name": "UI_COMMAND_INITIALHEADSCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "InitialHeadsCmd",
+      "guid": "030fcceb-130f-4d44-aae1-c97286b4f455"
+    },
+    {
+      "name": "UI_COMMAND_OVERFLOWCOEFFICIENTCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "OverflowCoefficientCmd",
+      "guid": "6e2bd084-d474-4fb2-9cd0-a38332e2b43b"
+    },
+    {
+      "name": "UI_COMMAND_PSEUDOTHREEDIMENSIONCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "PseudothreeDimensionCmd",
+      "guid": "baa2cbe1-66ec-47fe-9afd-43610ab7bb7c"
+    },
+    {
+      "name": "UI_COMMAND_STRESSPERIODCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "StressPeriodCmd",
+      "guid": "5a195b5c-4a05-4df6-815c-50ce6a5d5bdf"
+    },
+    {
+      "name": "UI_COMMAND_WATERSTORAGECOEFCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "WaterStorageCoefCmd",
+      "guid": "39223fcb-05e2-45b3-b0a0-923f8c2453a4"
+    },
+    {
+      "name": "UI_COMMAND_WATERSTORAGERATECMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "WaterStorageRateCmd",
+      "guid": "117fdb1b-7dc5-4837-aa14-bf92d461595d"
+    },
+    {
+      "name": "UI_COMMAND_WATERSUPPLYDEGREECMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "WaterSupplyDegreeCmd",
+      "guid": "64b07def-46f0-42f1-9248-e2bf057b2c7b"
+    },
+    {
+      "name": "UI_COMMAND_PRINCIPLEMANUALCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "PrincipleManualCmd",
+      "guid": "cb3f6eb7-6dd5-4941-872e-f405a69effba"
+    },
+    {
+      "name": "UI_COMMAND_SOFTWAREMANUALCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "SoftwareManualCmd",
+      "guid": "dac86e88-4265-422d-b69a-55623e34ae44"
+    },
+    {
+      "name": "UI_COMMAND_VERSIONCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "VersionCmd",
+      "guid": "2ff5e332-2c5a-43c5-9cd8-e0d0d061dd5f"
+    },
+    {
+      "name": "UI_COMMAND_BOTTOMCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "BottomCmd",
+      "guid": "31037ab5-6814-40d8-8bf3-b1cf44806403"
+    },
+    {
+      "name": "UI_COMMAND_CREATEGRIDCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "CreateGridCmd",
+      "guid": "f63ed7ca-99aa-44e3-be43-aa16ddb6f39d"
+    },
+    {
+      "name": "UI_COMMAND_IBOUNDCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "IboundCmd",
+      "guid": "6b61fe01-990f-4511-8269-4b63a87ef3d5"
+    },
+    {
+      "name": "UI_COMMAND_LAYERPROPETYCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "LayerPropetyCmd",
+      "guid": "33d2f6a0-68b8-4b30-b03f-6004122d82ad"
+    },
+    {
+      "name": "UI_COMMAND_TOPCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "TopCmd",
+      "guid": "ddb4ef3e-046c-481e-a62f-16913acd3a43"
+    },
+    {
+      "name": "UI_COMMAND_CONTOURCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "ContourCmd",
+      "guid": "7434d627-a45b-4f02-8a30-6706571f56c8"
+    },
+    {
+      "name": "UI_COMMAND_PERIODPOINTTOOL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "PeriodPointTool",
+      "guid": "652a3212-19f8-4a87-a747-73419696d53c"
+    },
+    {
+      "name": "UI_COMMAND_POINTSELECTTOOL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "PointSelectTool",
+      "guid": "4cd25692-fc4d-4de1-addd-3cba73813b87"
+    },
+    {
+      "name": "UI_COMMAND_WATERLEVELCMD",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "legacy_type": "WaterLevelCmd",
+      "guid": "201a8d02-2116-4e1c-8304-6cb71dfc625a"
+    },
+    {
+      "name": "CREATE_LINKGIS_PROJECT",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "workspace_path,project_name",
+      "refresh_mxd": true
+    },
+    {
+      "name": "OPEN_LINKGIS_PROJECT",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "mxd_path to a matching .mxd/.db/.gdb project; not the active MXD",
+      "refresh_mxd": true
+    },
+    {
+      "name": "DELETE_LINKGIS_PROJECT",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "mxd_path to a non-active dedicated LinkGIS project directory; explicit confirmation",
+      "effect": "delete the selected project directory"
+    },
+    {
+      "name": "SET_BOUNDARY_GRID_CELL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary,period,layer,row,col,at_least_one_value"
+    },
+    {
+      "name": "READ_BOUNDARY_GRID_CELL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "boundary,period,layer,row,col"
+    },
+    {
+      "name": "SET_BOUNDARY_CONFIGURATION",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "boundary,enabled|period_enabled|mode|evt_num_segments; period_enabled needs one period or all_periods=true"
+    },
+    {
+      "name": "READ_BOUNDARY_CONFIGURATION",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "boundary,period_optional or all_periods=true for all period-state readback"
+    },
+    {
+      "name": "DESCRIBE_BOUNDARY_OPTIONS",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true
+    },
+    {
+      "name": "SET_GRID_SURFACE_CELL",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "surface,layer,row,col,value",
+      "refresh_enablement": true
+    },
+    {
+      "name": "READ_GRID_SURFACE_CELL",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "surface,layer,row,col"
+    },
+    {
+      "name": "SET_GRID_SURFACE_REGION",
+      "permission": "WRITE",
+      "arcmap_thread": true,
+      "requires": "surface,scope,layer_or_row_or_col,value",
+      "scope_values": "row,col,layer,all"
+    },
+    {
+      "name": "READ_GRID_SURFACE_REGION",
+      "permission": "READ_ONLY",
+      "arcmap_thread": true,
+      "requires": "surface,scope,layer_or_row_or_col",
+      "scope_values": "row,col,layer,all",
+      "artifact": "GRID_PROPERTY_CSV"
+    },
+    {
+      "arcmap_thread": false,
+      "name": "ANALYZE_MODEL_SCIENCE",
+      "permission": "READ_ONLY"
+    },
+    {
+      "arcmap_thread": false,
+      "name": "DIAGNOSE_MODEL_ERRORS",
+      "permission": "READ_ONLY"
+    },
+    {
+      "requires": "language,output_directory",
+      "arcmap_thread": false,
+      "name": "GENERATE_MODEL_REPORT",
+      "permission": "WRITE"
+    },
+    {
+      "name": "EXECUTE_PROJECT_PYTHON",
+      "permission": "RUN",
+      "arcmap_thread": false,
+      "requires": "code,project_path(optional when active project selected)",
+      "source": "explicit user supplied fenced Python code only",
+      "implicit_project_policy": "bind active MXD in plan and reject a changed MXD before execution",
+      "explicit_project_policy": "run against the supplied complete project path independent of active MXD",
+      "process_policy": "isolated Windows job; timeout and cancellation terminate descendants"
+    },
+    {
+      "name": "LIST_ARCGIS_PYTHON_PACKAGES",
+      "permission": "READ_ONLY",
+      "arcmap_thread": false
+    },
+    {
+      "name": "INSTALL_ARCGIS_PYTHON_PACKAGE",
+      "permission": "WRITE",
+      "arcmap_thread": false,
+      "requires": "package,confirm_environment_change=true,interpreter_path from verified plan",
+      "scope": "external ArcGIS Python 2.7 environment"
+    },
+    {
+      "name": "UNINSTALL_ARCGIS_PYTHON_PACKAGE",
+      "permission": "WRITE",
+      "arcmap_thread": false,
+      "requires": "package,confirm_environment_change=true,interpreter_path from verified plan",
+      "scope": "external ArcGIS Python 2.7 environment"
+    }
+  ]
+}

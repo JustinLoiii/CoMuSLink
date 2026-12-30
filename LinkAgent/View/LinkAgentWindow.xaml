@@ -1,0 +1,23 @@
+<Window x:Class="LinkAgent.View.LinkAgentWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LinkAgent" Height="760" Width="1120"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <Grid Background="#F7F8FA">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#263238" Padding="16,10">
+            <DockPanel>
+                <TextBlock Text="LinkAgent" Foreground="White" FontSize="18" FontWeight="SemiBold" />
+                <TextBlock x:Name="StatusText" DockPanel.Dock="Right" Text="Ready" Foreground="#B0BEC5" Margin="20,3,0,0" />
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="1" x:Name="HostGrid">
+            <TextBlock x:Name="LoadingText" Text="正在启动 Agent 浏览器…ArcMap 可能需要几秒钟。"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                       Foreground="#607D8B" FontSize="15" />
+        </Grid>
+    </Grid>
+</Window>

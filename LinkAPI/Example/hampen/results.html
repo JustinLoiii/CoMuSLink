@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hampen Lake | LinkAPI</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Arial, Helvetica, sans-serif;
+      --navy: #172f3d;
+      --muted: #4d6470;
+      --water: #156675;
+      --clay: #a24e28;
+      --rule: #d6e1e2;
+      --wash: #eef4f3;
+      --white: #fff;
+      background: #f4f7f7;
+      color: var(--navy);
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    button, input, a { font: inherit; }
+    button, a { color: var(--water); }
+    button, input { border: 1px solid #aac0c3; border-radius: 4px; background: white; }
+    :focus-visible { outline: 2px solid var(--water); outline-offset: 4px; }
+    header { background: var(--white); border-bottom: 1px solid var(--rule); }
+    .topbar, main { width: min(1184px, calc(100% - 72px)); margin-inline: auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 64px; gap: 16px; font-size: 14px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    .brand-mark { width: 24px; height: 24px; }
+    .endpoint { color: var(--muted); white-space: nowrap; }
+    .endpoint strong { color: var(--water); margin-right: 4px; }
+    main { padding-block: 46px 42px; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(38px, 6vw, 64px); line-height: 1.02; letter-spacing: -.055em; }
+    .project-kind { margin-top: 8px; color: var(--muted); font-size: 17px; }
+    .completed { display: inline-flex; align-items: center; gap: 8px; padding: 0 0 6px; color: #286343; font-size: 15px; font-weight: 700; }
+    .completed::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #39845b; }
+    .metrics { display: grid; grid-template-columns: 1.24fr 1fr 1fr; border-top: 2px solid var(--water); background: var(--white); }
+    .metric { padding: 16px 25px 18px; min-width: 0; }
+    .metric + .metric { border-left: 1px solid var(--rule); }
+    .metric dt, aside dt { color: var(--muted); font-size: 14px; }
+    .metric dd { margin-top: 5px; font-size: clamp(20px, 3vw, 31px); font-weight: 700; letter-spacing: -.035em; }
+    .metric small { font-size: 15px; font-weight: 400; letter-spacing: 0; }
+    .result { display: grid; grid-template-columns: minmax(0, 1fr) 216px; margin-top: 26px; background: var(--white); border: 1px solid var(--rule); }
+    .graph { min-width: 0; padding: 24px 20px 9px 24px; }
+    .graph-heading { display: flex; align-items: center; justify-content: space-between; gap: 9px 20px; padding-right: 9px; flex-wrap: wrap; }
+    h2 { font-size: 23px; letter-spacing: -.025em; }
+    .legend { display: flex; gap: 15px; flex-wrap: wrap; }
+    .legend button { display: inline-flex; align-items: center; gap: 7px; color: var(--navy); background: transparent; padding: 5px 2px; border: 0; cursor: pointer; font-size: 14px; white-space: nowrap; }
+    .legend button[aria-pressed="false"] { opacity: .55; }
+    .sample { width: 22px; border-top: 3px solid var(--water); }
+    .sample[data-style="1"] { border-color: var(--clay); border-top-style: dashed; }
+    .plot-wrap { width: 100%; margin-top: 18px; }
+    #plot { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+    #plot text { font-family: Arial, Helvetica, sans-serif; font-size: 14px; fill: var(--muted); user-select: none; }
+    #plot .axis-title { fill: var(--navy); font-weight: 700; }
+    #plot .axis-line { stroke: #799496; }
+    #plot .grid-line { stroke: #dce6e6; }
+    #plot .cursor-line { stroke: #799496; stroke-dasharray: 3 4; }
+    .empty-chart { padding: 50px 0; color: var(--muted); }
+    aside { padding: 25px 22px; background: var(--wash); border-left: 1px solid var(--rule); }
+    .reference-day { color: var(--muted); font-size: 14px; }
+    .day { margin: 7px 0 22px; font-size: 26px; font-weight: 700; letter-spacing: -.03em; }
+    .reading { padding: 13px 0; border-top: 1px solid #c9d8d8; }
+    .reading dd { margin-top: 4px; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+    .reading small { font-size: 15px; letter-spacing: 0; }
+    .reading[data-style="0"] dd { color: var(--water); }
+    .reading[data-style="1"] dd { color: var(--clay); }
+    .download { display: inline-block; margin-top: 20px; font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+    .message { padding: 24px; background: white; border-top: 2px solid var(--water); line-height: 1.5; }
+    .message label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 700; }
+    .message p + form { margin-top: 15px; }
+    .message input, .message button { padding: 9px 11px; }
+    .message input { width: min(100%, 340px); }
+    .message button { font-weight: 700; cursor: pointer; margin-left: 4px; }
+    @media (max-width: 850px) {
+      .topbar, main { width: calc(100% - 48px); }
+      .result { grid-template-columns: minmax(0, 1fr); }
+      aside { border-left: 0; border-top: 1px solid var(--rule); }
+      #readings { display: flex; gap: 24px; flex-wrap: wrap; }
+      .reading { flex: 1; min-width: 90px; }
+    }
+    @media (max-width: 480px) {
+      .topbar, main { width: calc(100% - 30px); }
+      main { padding-top: 32px; }
+      .topbar { min-height: 54px; }
+      .brand { font-size: 15px; gap: 6px; }
+      .endpoint { font-size: 12px; }
+      .project-kind { font-size: 14px; }
+      .completed { padding: 0; font-size: 12px; }
+      .metric { padding: 11px 8px; }
+      .metric dt, .metric small { font-size: 11px; }
+      .metric dd { font-size: 19px; }
+      .graph { padding-inline: 11px; }
+      .message button { margin: 8px 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M1 5h16M1 12h22M1 19h12" fill="none" stroke="#156675" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        LinkAPI
+      </div>
+      <div class="endpoint"><strong>POST</strong> /api/run/</div>
+    </div>
+  </header>
+  <main>
+    <div class="heading">
+      <div>
+        <h1 id="project">Hampen Lake</h1>
+        <p class="project-kind">Groundwater simulation</p>
+      </div>
+      <span class="completed" id="complete" hidden>Run completed</span>
+    </div>
+    <div class="message" id="message">
+      <p id="status" role="status">Open the viewer link returned by the simulation request, or enter its run ID.</p>
+      <form id="lookup" method="get">
+        <label for="run">Run ID</label>
+        <input id="run" name="run" required pattern="[0-9a-fA-F\-]{36}" spellcheck="false">
+        <button>Open result</button>
+      </form>
+    </div>
+    <div id="results" hidden>
+      <dl class="metrics">
+        <div class="metric"><dt>Model grid</dt><dd id="grid"></dd></div>
+        <div class="metric"><dt>Stress periods</dt><dd id="periods"></dd></div>
+        <div class="metric"><dt>Simulation duration</dt><dd id="duration"></dd></div>
+      </dl>
+      <section class="result" aria-labelledby="lake-heading">
+        <div class="graph">
+          <div class="graph-heading">
+            <h2 id="lake-heading">Simulated lake stages</h2>
+            <div id="legend" class="legend"></div>
+          </div>
+          <p id="chart-status" class="empty-chart" hidden></p>
+          <div class="plot-wrap" id="plot-wrap">
+            <svg id="plot" tabindex="0" role="img" aria-label="Lake stage over simulation time. Use the arrow keys to inspect stress periods."></svg>
+          </div>
+        </div>
+        <aside aria-label="Stage at selected stress period">
+          <div class="reference-day" id="period-label">Selected stress period</div>
+          <div class="day" id="day"></div>
+          <dl id="readings"></dl>
+          <a class="download" id="download" hidden>Download lake balance</a>
+        </aside>
+      </section>
+    </div>
+  </main>
+  <script>
+    const element = id => document.getElementById(id);
+    const runId = new URLSearchParams(location.search).get("run");
+    const dayFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+    const wholeNumber = new Intl.NumberFormat("en-US");
+    const daysPerUnit = { second: 1 / 86400, seconds: 1 / 86400, minute: 1 / 1440, minutes: 1 / 1440,
+      hour: 1 / 24, hours: 1 / 24, day: 1, days: 1 };
+    const colors = ["#156675", "#a24e28", "#735894", "#4f713b"];
+    const svgNS = "http://www.w3.org/2000/svg";
+
+    function svg(tag, attributes, text) {
+      const node = document.createElementNS(svgNS, tag);
+      for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    async function getJson(url) {
+      const response = await fetch(url, { headers: { Accept: "application/json" } });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        throw new Error(error.error || `Request failed (HTTP ${response.status}).`);
+      }
+      return response.json();
+    }
+
+    function setDuration(value, unit) {
+      element("duration").replaceChildren(
+        document.createTextNode(dayFormat.format(value) + " "),
+        Object.assign(document.createElement("small"), { textContent: unit }),
+      );
+    }
+
+    function chartUnavailable(message) {
+      element("plot-wrap").hidden = true;
+      element("chart-status").hidden = false;
+      element("chart-status").textContent = message;
+      element("period-label").textContent = "Native results";
+    }
+
+    function renderChart(data) {
+      const toDays = daysPerUnit[data.time_unit.toLowerCase()];
+      const unit = toDays ? "days" : data.time_unit;
+      const time = point => point.elapsed_time * (toDays || 1);
+      const lakes = data.lakes.map((lake, index) => ({
+        name: `Lake ${lake.lake_id}`,
+        points: lake.points,
+        byPeriod: new Map(lake.points.map(point => [point.period, point])),
+        style: index,
+        color: colors[index % colors.length],
+        visible: true,
+      }));
+      const samples = lakes.flatMap(lake => lake.points);
+      const timeline = [...new Map(samples.map(point => [point.period, point])).values()]
+        .sort((first, second) => first.period - second.period);
+      const maxTime = Math.max(...timeline.map(time));
+      const minHead = Math.min(...samples.map(point => point.stage_m));
+      const maxHead = Math.max(...samples.map(point => point.stage_m));
+      const baseStep = (maxHead - minHead || 0.5) / 4;
+      const magnitude = Math.pow(10, Math.floor(Math.log10(baseStep)));
+      const step = ([1, 2, 2.5, 5, 10].find(value => value * magnitude >= baseStep)) * magnitude;
+      const lower = Math.floor(minHead / step) * step;
+      let upper = Math.ceil(maxHead / step) * step;
+      if (upper === lower) upper += step;
+      const precision = Math.max(0, 1 - Math.floor(Math.log10(step)));
+      const yTicks = Array.from({ length: Math.round((upper - lower) / step) + 1 },
+        (_, index) => +(lower + index * step).toFixed(precision));
+      const xStep = maxTime >= 2000 ? 500 : maxTime >= 100 ? 25 : 10 ** Math.floor(Math.log10(maxTime || 1));
+      const xTicks = Array.from({ length: Math.ceil(maxTime / xStep) }, (_, index) => index * xStep);
+      if (maxTime - xTicks.at(-1) < xStep * 0.45) xTicks.pop();
+      xTicks.push(maxTime);
+      const chart = element("plot");
+      const wrap = element("plot-wrap");
+      let selected = timeline.length - 1;
+      let bounds;
+      let cursor;
+      let markers;
+
+      setDuration(maxTime, unit);
+      for (const lake of lakes) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.setAttribute("aria-pressed", "true");
+        const sample = document.createElement("span");
+        sample.className = "sample";
+        sample.dataset.style = lake.style;
+        sample.style.borderColor = lake.color;
+        sample.setAttribute("aria-hidden", "true");
+        button.append(sample, document.createTextNode(lake.name));
+        button.addEventListener("click", () => {
+          lake.visible = !lake.visible;
+          button.setAttribute("aria-pressed", String(lake.visible));
+          draw();
+        });
+        element("legend").append(button);
+
+        const reading = document.createElement("div");
+        reading.className = "reading";
+        reading.dataset.style = lake.style;
+        const title = document.createElement("dt");
+        title.textContent = lake.name;
+        lake.value = document.createElement("dd");
+        reading.append(title, lake.value);
+        element("readings").append(reading);
+      }
+
+      function showSelection() {
+        const point = timeline[selected];
+        const x = bounds.x(time(point));
+        cursor.setAttribute("x1", x);
+        cursor.setAttribute("x2", x);
+        element("period-label").textContent = `Stress period ${point.period}`;
+        element("day").textContent = unit === "days"
+          ? `Day ${dayFormat.format(time(point))}`
+          : `${dayFormat.format(time(point))} ${unit}`;
+        for (const [index, lake] of lakes.entries()) {
+          const reading = lake.byPeriod.get(point.period);
+          markers[index].style.display = lake.visible && reading ? "" : "none";
+          if (reading) {
+            markers[index].setAttribute("cx", x);
+            markers[index].setAttribute("cy", bounds.y(reading.stage_m));
+          }
+          lake.value.replaceChildren(
+            document.createTextNode(reading ? reading.stage_m.toFixed(3) + " " : "—"),
+            Object.assign(document.createElement("small"), { textContent: reading ? "m" : "" }),
+          );
+        }
+      }
+
+      function draw() {
+        const width = Math.max(240, Math.round(wrap.clientWidth));
+        const height = width < 450 ? 280 : 354;
+        const left = width < 450 ? 69 : 72;
+        const right = width - 19;
+        const top = 13;
+        const bottom = height - 56;
+        const x = value => left + (right - left) * value / (maxTime || 1);
+        const y = value => bottom - (bottom - top) * (value - lower) / (upper - lower);
+        bounds = { width, left, right, x, y };
+        chart.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        chart.setAttribute("height", height);
+        chart.replaceChildren();
+        for (const tick of yTicks) {
+          const level = y(tick);
+          chart.append(svg("line", { x1: left, y1: level, x2: right, y2: level, class: "grid-line" }),
+            svg("text", { x: left - 11, y: level + 5, "text-anchor": "end" },
+              tick.toLocaleString("en-US", { minimumFractionDigits: step < 1 ? precision : 0, maximumFractionDigits: precision })));
+        }
+        const midpoint = Math.round(maxTime / (2 * xStep)) * xStep;
+        const ticks = width < 560 ? [0, midpoint, maxTime].filter((value, index, all) => all.indexOf(value) === index) : xTicks;
+        for (const tick of ticks) {
+          chart.append(svg("line", { x1: x(tick), y1: bottom, x2: x(tick), y2: bottom + 5, class: "axis-line" }),
+            svg("text", { x: x(tick), y: bottom + 23, "text-anchor": "middle" }, dayFormat.format(tick)));
+        }
+        chart.append(svg("path", { d: `M${left},${top}V${bottom}H${right}`, fill: "none", class: "axis-line" }),
+          svg("text", { x: (left + right) / 2, y: height - 10, "text-anchor": "middle", class: "axis-title" }, `Simulation time (${unit})`),
+          svg("text", { transform: `translate(15 ${(top + bottom) / 2}) rotate(-90)`, "text-anchor": "middle", class: "axis-title" }, "Lake stage (m)"));
+        cursor = svg("line", { y1: top, y2: bottom, class: "cursor-line" });
+        chart.append(cursor);
+        for (const lake of lakes.filter(series => series.visible)) {
+          const path = lake.points.map((point, index) =>
+            `${index === 0 ? "M" : "L"}${x(time(point)).toFixed(2)},${y(point.stage_m).toFixed(2)}`).join(" ");
+          const trace = svg("path", { d: path, fill: "none", stroke: lake.color, "stroke-width": 2.4,
+            "stroke-linejoin": "round", "stroke-linecap": "round" });
+          if (lake.style % 2) trace.setAttribute("stroke-dasharray", "6 3");
+          chart.append(trace);
+        }
+        markers = lakes.map(lake => svg("circle", { r: 3.8, fill: lake.color, stroke: "#fff", "stroke-width": 1.2 }));
+        chart.append(...markers);
+        showSelection();
+      }
+
+      chart.addEventListener("pointermove", event => {
+        const rect = chart.getBoundingClientRect();
+        const local = (event.clientX - rect.left) / rect.width * bounds.width;
+        const day = Math.max(0, Math.min(1, (local - bounds.left) / (bounds.right - bounds.left))) * maxTime;
+        selected = timeline.reduce((nearest, point, index) =>
+          Math.abs(time(point) - day) < Math.abs(time(timeline[nearest]) - day) ? index : nearest, 0);
+        showSelection();
+      });
+      chart.addEventListener("pointerleave", () => {
+        selected = timeline.length - 1;
+        showSelection();
+      });
+      chart.addEventListener("keydown", event => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === "Home") selected = 0;
+        else if (event.key === "End") selected = timeline.length - 1;
+        else selected = Math.max(0, Math.min(timeline.length - 1, selected + (event.key === "ArrowLeft" ? -1 : 1)));
+        showSelection();
+      });
+      new ResizeObserver(draw).observe(wrap);
+      draw();
+    }
+
+    async function showRun(id) {
+      element("status").textContent = "Loading simulation results…";
+      element("lookup").hidden = true;
+      try {
+        const result = await getJson(`/api/results/${id}/`);
+        element("project").textContent = result.project_name;
+        element("grid").textContent = result.grid.join(" × ");
+        element("periods").textContent = wholeNumber.format(result.stress_periods);
+        const toDays = daysPerUnit[result.time_unit.toLowerCase()];
+        setDuration(result.duration * (toDays || 1), toDays ? "days" : result.time_unit);
+        element("results").hidden = false;
+        element("complete").hidden = false;
+        element("message").hidden = true;
+        if (result.lake_stage_url) {
+          element("download").href = result.outputs["LAKBD.out"];
+          element("download").hidden = false;
+          try {
+            renderChart(await getJson(result.lake_stage_url));
+          } catch (error) {
+            chartUnavailable(error.message);
+          }
+        } else {
+          chartUnavailable("The solver did not emit a lake balance file for this run.");
+          const headRoute = result.outputs["CELLHH.out"];
+          if (headRoute) {
+            element("download").href = headRoute;
+            element("download").textContent = "Download simulated heads";
+            element("download").hidden = false;
+          }
+        }
+      } catch (error) {
+        element("status").textContent = error.message;
+        element("lookup").hidden = false;
+      }
+    }
+
+    if (runId && /^[0-9a-f-]{36}$/i.test(runId)) showRun(runId);
+    else if (runId) element("status").textContent = "Enter a valid simulation run ID.";
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "Please cite this software when you use it in your work."
+type: software
+title: "LinkAgent: Language model integration for LinkGIS"
+authors:
+  - family-names: Wu
+    given-names: Zhenjiang
+  - family-names: Lu
+    given-names: Wen
+keywords:
+  - groundwater modelling
+  - CoMuSLink
+  - SkyCoMuS
+  - Lake Hampen

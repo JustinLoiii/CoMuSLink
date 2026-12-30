@@ -1,0 +1,39 @@
+CoMuSLink binary licence for non-commercial research and teaching
+Copyright (c) 2026 CoMuSLink contributors
+
+Scope
+This licence covers the contributors' rights in the LinkGIS installer and
+the desktop software it installs, and in the supplied SkyCoMuS solver and
+parameter-checking binaries for Windows and Linux. It also applies to those
+binaries when they are supplied with LinkPython or LinkAPI.
+
+Permission
+You may download, install, copy and run the covered binaries free of charge
+solely for non-commercial scientific research and teaching. This includes
+reproducing published simulations, conducting non-commercial studies and
+using the software in a classroom. You may make backup copies and provide
+unaltered copies to participants in the same permitted research or teaching
+activity, subject to all applicable third-party terms. Retain this licence
+and all copyright and attribution notices with each copy.
+
+Other uses
+Commercial use, paid consulting, incorporation into a commercial product
+or service and redistribution outside these terms require prior written
+permission from the relevant rights holders. These conditions apply to the
+covered binaries. They do not restrict the MIT rights granted for original
+source code or grant any rights over your own input data or model results.
+
+Third-party software
+Third-party components retain their respective licences. Obtain any
+required third-party permissions and comply with their deployment and
+user limits. This licence does not grant an ArcGIS licence or a right to
+redistribute third-party components beyond their own terms.
+
+Warranty
+THE COVERED BINARIES ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NON-INFRINGEMENT. TO THE EXTENT PERMITTED BY LAW, THE AUTHORS
+AND COPYRIGHT HOLDERS ARE NOT LIABLE FOR CLAIMS OR DAMAGES ARISING FROM
+THE USE OF THE COVERED BINARIES.
+
+Contact: zhenjiangwu@stu.xjtu.edu.cn

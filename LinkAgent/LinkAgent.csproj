@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="14.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{525C426B-AB2E-42F5-A427-AB06B793CA3C}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>LinkAgent</RootNamespace>
+    <AssemblyName>LinkAgent</AssemblyName>
+    <TargetFrameworkVersion>v4.5.2</TargetFrameworkVersion>
+    <OutputPath>bin\$(Configuration)\</OutputPath>
+    <Optimize Condition="'$(Configuration)'=='Release'">true</Optimize>
+    <DebugSymbols Condition="'$(Configuration)'=='Debug'">true</DebugSymbols>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System"/>
+    <Reference Include="System.Core"/>
+    <Reference Include="System.Web.Extensions"/>
+    <Compile Include="Application\DeepSeekGateway.cs"/>
+    <Compile Include="Application\DeepSeekStructuredPlanner.cs"/>
+    <Compile Include="Application\LinkAgentRules.cs"/>
+    <Compile Include="Application\LinkAgentSettings.cs"/>
+    <Compile Include="Application\StructuredToolPlanFactory.cs"/>
+    <Compile Include="Contracts\LinkAgentContracts.cs"/>
+    <Compile Include="Tools\ToolRegistry.cs"/>
+    <EmbeddedResource Include="Mcp\linkagent.mcp.json"><LogicalName>LinkAgent.Mcp.ToolCatalog</LogicalName></EmbeddedResource>
+    <None Include="Application\LinkAgentOrchestrator.cs"/>
+    <None Include="Host\LinkAgentLoopbackServer.cs"/>
+    <None Include="View\LinkAgentWindow.xaml"/>
+    <None Include="View\LinkAgentWindow.xaml.cs"/>
+    <None Include="Tools\ModelContextTool.cs"/>
+    <None Include="Key.example.json"/>
+    <None Include="Tests\Offline.cs"/>
+    <None Include="README.md"/>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
+  <Target Name="Test" DependsOnTargets="Build">
+    <Csc Sources="Tests\Offline.cs" References="$(TargetPath);System.dll;System.Core.dll" OutputAssembly="$(TargetDir)Offline.exe"/>
+    <Exec Command="&quot;$(TargetDir)Offline.exe&quot;"/>
+  </Target>
+</Project>

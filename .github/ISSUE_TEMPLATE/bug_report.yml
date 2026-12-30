@@ -1,0 +1,33 @@
+name: Modelling issue
+description: Report a reproducible problem with a workflow or its results.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data. Remove credentials and private paths. Report security issues privately.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options: [LinkPython, LinkAPI, LinkGIS, LinkAgent, Cross-workflow comparison]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Operating system, runtime and component version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Minimal steps to reproduce
+      description: Include the request, parameter change or example command.
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and observed behaviour
+      description: Include units, cell coordinates and stress period where relevant.
+    validations:
+      required: true
